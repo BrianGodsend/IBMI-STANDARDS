@@ -4,9 +4,17 @@ Canonical home of the Godsend Consulting IBM i coding standards.
 
 - [CODING-STANDARDS.md](CODING-STANDARDS.md) — the baseline standard for
   RPGLE/SQLRPGLE, CL/CLLE, SQL, CMD, PNLGRP, and DDS source. **Edit it here
-  only.**
+  only.** It carries the rules most tasks need, and is short so that loading
+  it into every Claude Code session stays cheap.
+- [CODING-STANDARDS/](CODING-STANDARDS/) — one topic file per part of the
+  standard (`rpg.md`, `cl.md`, `sql.md`, …), holding each section in full with
+  its reasons and worked examples. The core file summarizes each section and
+  links here; the topic file governs. Section numbers are the same in both.
+  **Edit these here only, too.**
 - [CODING-STANDARDS.html](CODING-STANDARDS.html) — styled HTML render of the
-  standard for offline reading. Regenerate after editing the markdown:
+  core followed by every topic file, in section order, for offline reading.
+  `sync-standards.ps1` rebuilds it whenever any of the markdown is newer; by
+  hand, the topic files follow the core on the command line:
 
   ```text
   pandoc --from gfm --to html5 --standalone --embed-resources --mathjax \
@@ -14,7 +22,7 @@ Canonical home of the Godsend Consulting IBM i coding standards.
     --css "%APPDATA%\pandoc\github-markdown.css" \
     --syntax-highlighting tango \
     --metadata title="IBM i Coding Standards" \
-    --output CODING-STANDARDS.html CODING-STANDARDS.md
+    --output CODING-STANDARDS.html CODING-STANDARDS.md CODING-STANDARDS/*.md
   ```
 
   `github-markdown.html` and `github-markdown.css` are installed in pandoc's
@@ -28,12 +36,13 @@ Canonical home of the Godsend Consulting IBM i coding standards.
   installs it and [github-markdown.html](github-markdown.html) (the pandoc
   template, master copy kept here) into `%APPDATA%\pandoc`, and smoke-tests a
   conversion.
-- [sync-standards.ps1](sync-standards.ps1) — copies the canonical file into
-  every sibling IBM i repo (any directory beside this one containing
+- [sync-standards.ps1](sync-standards.ps1) — copies the canonical file and the
+  `CODING-STANDARDS` folder into every sibling IBM i repo (any directory beside this one containing
   `QRPGLESRC`, `QCLSRC`, or `QSQLSRC` **and** a `.git`), so each repo carries
   an identical copy that travels with the code. Directories with source but no
   `.git` — reference-only checkouts such as `RBXREF` — are reported as `SKIP`
-  and left alone. `-Check` reports drift without copying.
+  and left alone. A topic file removed here is removed from the copies too.
+  `-Check` reports drift without copying.
 
 - [md2pdf.cmd](md2pdf.cmd) — renders any `.md` to a PDF beside it, GitHub
   styled, through pandoc and weasyprint. `-Path` is required, `-Title`
@@ -79,18 +88,26 @@ Canonical home of the Godsend Consulting IBM i coding standards.
 
 ## Workflow
 
-1. Edit `CODING-STANDARDS.md` in this repo and commit.
+1. Edit `CODING-STANDARDS.md` or a topic file in `CODING-STANDARDS/` in this
+   repo and commit. A rule most tasks need goes in the core; its detail goes
+   in the topic file.
 2. Run `./sync-standards.ps1`.
-3. Commit the refreshed `CODING-STANDARDS.md` in each affected repo.
+3. Commit the refreshed `CODING-STANDARDS.md` and `CODING-STANDARDS/` in each
+   affected repo.
 
 ## Wiring a new IBM i project
 
 1. Run `./sync-standards.ps1` (the new repo is picked up automatically once
    its source directories exist and it has been `git init`ed — until then it
-   reports as `SKIP`), or copy `CODING-STANDARDS.md` to the repo root.
+   reports as `SKIP`), or copy `CODING-STANDARDS.md` and the
+   `CODING-STANDARDS` folder to the repo root.
 2. In the project's `CLAUDE.md`, import the local copy so Claude Code loads
    it every session:
 
    ```markdown
    @CODING-STANDARDS.md
    ```
+
+   Import only the core. The topic files are read when the work needs them;
+   importing them as well would load the whole standard every session, which
+   is what the split exists to avoid.

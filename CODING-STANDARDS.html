@@ -139,6 +139,76 @@ padding: 6px 13px;
         <code>sync-standards.ps1</code> to refresh the repo copies —
         don&#39;t edit a repo copy directly.</p>
         </blockquote>
+        <p><strong>How this document is organized.</strong> This file
+        carries the rules most tasks need. Each section below that has
+        more to say ends with a link to its topic file in <a href="CODING-STANDARDS/"><code>CODING-STANDARDS/</code></a>,
+        which holds the section in full, with its reasons and worked
+        examples. <strong>The topic file governs</strong>; the summary
+        here is a pointer, not a restatement. Section numbers are the
+        same in both. Before writing or changing a member of a given
+        type, read the topic file for that type.</p>
+        <table>
+        <thead>
+        <tr>
+        <th>Topic file</th>
+        <th>Sections</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td><a href="CODING-STANDARDS/bldobj.md">bldobj.md</a></td>
+        <td>1.3</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/layout-and-naming.md">layout-and-naming.md</a></td>
+        <td>1.4, 1.5</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/agent-jobs.md">agent-jobs.md</a></td>
+        <td>1.6</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/rpg.md">rpg.md</a></td>
+        <td>2</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/cl.md">cl.md</a></td>
+        <td>3</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/sql.md">sql.md</a></td>
+        <td>4</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/commands.md">commands.md</a></td>
+        <td>5</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/panel-groups.md">panel-groups.md</a></td>
+        <td>6</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/uim-programs.md">uim-programs.md</a></td>
+        <td>7</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/display-files.md">display-files.md</a></td>
+        <td>8</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/messages.md">messages.md</a></td>
+        <td>9</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/legacy.md">legacy.md</a></td>
+        <td>11</td>
+        </tr>
+        <tr>
+        <td><a href="CODING-STANDARDS/changing-members.md">changing-members.md</a></td>
+        <td>12</td>
+        </tr>
+        </tbody>
+        </table>
         <p><strong>Precedence:</strong> when this document and an
         existing member disagree, follow this document for new code.
         When this document is silent, match the closest RBUTL sibling of
@@ -315,6 +385,454 @@ MW  07/21/20  The last change
         refer to it.</p></li>
         </ul>
         <h3 id="13-bldobj-build-directives">1.3 BLDOBJ build
+        directives</h3>
+        <p>Each member embeds its own create commands between
+        <code>*&gt;</code> and <code>&lt;*</code>; <code>BLDOBJ</code>
+        extracts and runs them.</p>
+        <ul>
+        <li><p>Use <code>&lt;BLDOBJ CRTDFT/&gt;</code> when the default
+        create command is correct, and <strong>always end with
+        <code>&lt;BLDOBJ EOF/&gt;</code></strong>, which stops the
+        scan.</p></li>
+        <li><p>A member that builds nothing — copybook, CL
+        <code>INCLUDE</code> member, notes — carries
+        <code>&lt;BLDOBJ NOBUILD/&gt;</code> (which also ends the
+        scan).</p></li>
+        <li><p><strong>Declare in the source whatever the source can
+        declare</strong> (<code>HLPPNLGRP</code>, <code>VLDCKR</code>,
+        <code>BNDDIR</code>, <code>ACTGRP</code>, …) and keep the
+        directive at <code>CRTDFT</code>. A spelled-out create is forced
+        only by something with no source form.</p></li>
+        <li><p><strong>Member text lives in the source</strong>, because
+        it does not survive the IFS round trip:</p>
+        <table>
+        <thead>
+        <tr>
+        <th>Member type</th>
+        <th>Where the text goes</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td><code>.CMD</code></td>
+        <td><code>TEXT(*CMDPMT)</code> on <code>CMD</code></td>
+        </tr>
+        <tr>
+        <td>CL program (<code>.CLLE</code>, <code>.CLP</code>)</td>
+        <td><code>TEXT(&#39;…&#39;)</code> on <code>DCLPRCOPT</code></td>
+        </tr>
+        <tr>
+        <td>RPG with control options</td>
+        <td><code>text(&#39;…&#39;)</code> on <code>ctl-opt</code></td>
+        </tr>
+        <tr>
+        <td>Everything else, RPG copybooks and CL includes too</td>
+        <td><code>*&gt; &lt;BLDOBJ TEXT=&quot;…&quot;/&gt;</code></td>
+        </tr>
+        </tbody>
+        </table></li>
+        <li><p>Put the directives <strong>immediately after the
+        <code>@@</code></strong>. In RPG they go inside the ILEDoc
+        block, before its closing <code>///</code>.</p></li>
+        </ul>
+        <p>Full section, including qualified build-library references
+        (<code>&amp;O</code>): <a href="CODING-STANDARDS/bldobj.md">CODING-STANDARDS/bldobj.md</a>.</p>
+        <h3 id="14-layout">1.4 Layout</h3>
+        <ul>
+        <li><p><strong>Line width is the source file&#39;s
+        <code>SRCDTA</code> length, and a longer line is truncated
+        silently:</strong></p>
+        <table>
+        <thead>
+        <tr>
+        <th>Source file</th>
+        <th>Line (<code>SRCDTA</code>)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td><code>QRPGLESRC</code></td>
+        <td><strong>100</strong></td>
+        </tr>
+        <tr>
+        <td><code>QPNLSRC</code>, <code>QSHSRC</code></td>
+        <td><strong>134</strong></td>
+        </tr>
+        <tr>
+        <td><code>QTXTSRC</code></td>
+        <td><strong>132</strong></td>
+        </tr>
+        <tr>
+        <td>Everything else</td>
+        <td><strong>80</strong></td>
+        </tr>
+        </tbody>
+        </table>
+        <p>Measure against <code>SRCDTA</code>, never the record length
+        (which adds 12).</p></li>
+        <li><p><strong>Section separators close a section; they do not
+        head it.</strong> A full-width comment rule follows the last
+        line of each major section and every subroutine and
+        subprocedure.</p></li>
+        <li><p><strong>No end-of-line comments.</strong> A comment goes
+        on its own line above what it describes.</p></li>
+        <li><p>Blocks read top-down: mainline, then error handling, then
+        routines.</p></li>
+        </ul>
+        <p>Full section, including truncation diagnosis and the QTEMP
+        work-file trap: <a href="CODING-STANDARDS/layout-and-naming.md">CODING-STANDARDS/layout-and-naming.md</a>.</p>
+        <h3 id="15-naming-and-member-families">1.5 Naming and member
+        families</h3>
+        <ul>
+        <li><p>A user-facing command is a family sharing one base name:
+        <code>.CMD</code>, its CPP, and its <code>.PNLGRP</code> help.
+        RPG suffixes: <code>…H</code> prototypes/constants copybook,
+        <code>…P</code> procedure implementations.</p></li>
+        <li><p><strong>Everything a copybook publishes carries the
+        copybook&#39;s FULL object name as its namespace</strong> — never a
+        truncation, and no exemption for a copybook used by one
+        family:</p>
+        <table>
+        <thead>
+        <tr>
+        <th>Kind</th>
+        <th>Form</th>
+        <th>Example</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>Constant</td>
+        <td><code>@FULLNAME_SCREAMING_SNAKE</code></td>
+        <td><code>@GUXLINF_ATR_MAX</code></td>
+        </tr>
+        <tr>
+        <td>Template</td>
+        <td><code>fullname_lowercase_t</code></td>
+        <td><code>guxlinf_infatr_t</code></td>
+        </tr>
+        <tr>
+        <td>Procedure</td>
+        <td><code>fullname_camelCase</code></td>
+        <td><code>guxlinf_getSheetName</code></td>
+        </tr>
+        </tbody>
+        </table>
+        <p>External-file templates take the table&#39;s name
+        (<code>tmusr_t</code>); IBM and third-party names keep their
+        own.</p></li>
+        <li><p>Object-role suffixes: <code>…SRV</code> service program
+        (never <code>SVR</code>), <code>…AGT</code> agent,
+        <code>…REQ</code> request table, <code>…DTQ</code> data
+        queue.</p></li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/layout-and-naming.md">CODING-STANDARDS/layout-and-naming.md</a>.</p>
+        <h3 id="16-agents--the-never-ending-job-pattern">1.6 Agents —
+        the never-ending job pattern</h3>
+        <p>The <code>…SRV</code> / <code>…REQ</code> / <code>…AGT</code>
+        / worker family for a never-ending job, with claiming, locking,
+        recovery and shutdown rules: <a href="CODING-STANDARDS/agent-jobs.md">CODING-STANDARDS/agent-jobs.md</a>.
+        Read it before building or changing one.</p>
+        <h3 id="17-control-flow">1.7 Control flow</h3>
+        <p>These rules hold in every language: CL, RPG, SQL PL, and C or
+        any other brace language. They are <strong>guidelines, not
+        mechanical rules</strong>. Each one exists for readability and
+        for ease of maintenance. Where a strict reading would hurt
+        either of those, the reading gives way. The recovery branch of
+        an Island Pacific process phase (3.6) is the standing
+        example.</p>
+        <ul>
+        <li><p><strong>A label goes on its own line.</strong> The label
+        is easy to find, and a new first statement can be added at the
+        label without disturbing the line that is there now. CL&#39;s column
+        rules are in 3.2. The exception is a step label that shares its
+        line with the command recording the step (3.6).</p></li>
+        <li><p><strong>Conditional bodies are blocks.</strong> Code the
+        body of an <code>IF</code>, <code>ELSE</code> or
+        <code>WHEN</code> as a block even when it is one statement:
+        <code>DO … ENDDO</code> in CL, braces in C. This is the same
+        reasoning as the label rule. A new first statement goes in
+        without rewriting the conditional, and the block&#39;s extent is
+        visible at a glance. CL&#39;s recognized one-liners are listed in
+        3.2.</p></li>
+        <li><p><strong>A branch that leaves stands alone.</strong> When
+        a block ends by leaving, whether by <code>return</code>,
+        <code>leave</code>, <code>iter</code>, <code>GOTO</code>,
+        <code>RTNSUBR</code> or <code>break</code>, do not hang an
+        <code>else</code> after it. The code that follows is simply the
+        next statement:</p>
+        <div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* Wrong: the else implies a choice that the return already made */</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  c <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  d <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* Right */</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  c <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
+        <p>The block says &quot;if this condition is met, we end here&quot;. An
+        <code>else</code> after that end suggests the two paths rejoin,
+        and they do not.</p></li>
+        <li><p><strong><code>SELECT</code> is a switch.</strong> RPG and
+        CL let every <code>WHEN</code> test anything. Use
+        <code>SELECT</code> the way C uses <code>switch</code>: every
+        <code>WHEN</code> tests the <strong>same</strong> value or
+        expression against a different result. When the
+        <code>WHEN</code>s test different variables, or combine several
+        conditions, the construct is an
+        <code>if</code>/<code>elseif</code> chain. Write it as one.</p>
+        <p>Newer RPG compilers accept the switched value on the
+        <code>SELECT</code> itself, which states this intent directly.
+        The compiler in use here does not support it yet, so do not use
+        that form until it does.</p></li>
+        </ul>
+        <hr />
+        <h2 id="2-rpgle--sqlrpgle">2. RPGLE / SQLRPGLE</h2>
+        <ul>
+        <li><strong>All new RPG is fully free-form</strong>
+        (<code>**FREE</code>); <code>.SQLRPGLE</code> when it has
+        embedded SQL. Never write new fixed-form or hybrid code.</li>
+        <li>Standard <code>ctl-opt</code> set, one keyword per
+        statement, <code>copyright</code> then <code>text</code>.
+        <code>ctl-opt</code> takes <code>BNDDIR</code>, never
+        <code>BNDSRVPGM</code>.</li>
+        <li><strong>Copybooks start with the include guard</strong>,
+        immediately after <code>**FREE</code>, ahead of the header.
+        Document every prototype in ILEDoc: lowercase tags,
+        <code>@param name Description</code>, <code>@return</code>
+        (never <code>@returns</code>).</li>
+        <li>Constants <code>@SCREAMING_SNAKE</code>; templates
+        <code>name_t</code>, <code>template qualified inz</code>;
+        camelCase variables; type keywords capitalized, other keywords
+        lowercase, figurative constants uppercase; entry parameters
+        <code>px…</code>.</li>
+        <li><strong>Declare files externally, with <code>prefix()</code>
+        of the record format name.</strong> <strong>Never
+        <code>inz(*EXTDFT)</code></strong> — use plain <code>inz</code>.
+        Be wary of <code>extfile()</code>/<code>extmbr()</code>.</li>
+        <li>Program structure: <code>*ENTRY</code> block,
+        <code>main()</code> block, <code>return;</code> always coded;
+        subroutines only for flow plumbing, real logic in subprocedures;
+        every routine gets an ILEDoc block (third-person verb, sentence
+        case, no period).</li>
+        <li><strong>Always parenthesize an <code>in %list(...)</code>
+        test.</strong> Indent 2; continuation lines double-indented and
+        <strong>start with the operator</strong>.</li>
+        <li>Embedded SQL: keywords uppercase, leading commas, alias
+        every table, <code>DECLARE CURSOR</code> in <code>*inzsr</code>,
+        test <code>sqlcode</code> against
+        <code>@GUSQCPY_SQLCODE_*</code>.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/rpg.md">CODING-STANDARDS/rpg.md</a>.</p>
+        <h2 id="3-cl--clle">3. CL / CLLE</h2>
+        <ul>
+        <li>New CL is CLLE, started from
+        <code>QCLSRC/TEMPLATE.CLP</code>. Text on
+        <code>DCLPRCOPT TEXT(&#39;…&#39;)</code>.</li>
+        <li><strong>The layout is what <code>F4=Prompt</code>
+        produces</strong>: command in column 14, keywords 25, wrapped
+        keywords 27, plus 2 per nesting level; wrap on a keyword
+        boundary; labels in column 2 on their own line.</li>
+        <li>Conditional bodies are <code>DO … ENDDO</code> blocks.
+        Variable names at most 10 characters after the
+        <code>&amp;</code>.</li>
+        <li><strong>Every program uses the STDERR pattern</strong> —
+        global <code>MONMSG</code> to one handler that includes
+        <code>FWDMSGH</code> — except Island Pacific setup and process
+        phases, which have no global trap. Expected conditions are
+        monitored per command and <code>RCVMSG … RMV(*YES)</code>.</li>
+        <li><code>MONMSG</code> cannot follow <code>CALLSUBR</code>;
+        return a code instead.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/cl.md">CODING-STANDARDS/cl.md</a>.</p>
+        <h2 id="4-sql-qsqlsrc">4. SQL (QSQLSRC)</h2>
+        <ul>
+        <li>DDL members are one <code>BEGIN … END</code> compound block
+        of dynamic SQL that resolves the schema at run time; the probe
+        table name ends with the member name. Re-runnable:
+        <code>CREATE OR REPLACE</code>, identities re-seeded.</li>
+        <li>Tables: long names with <code>FOR COLUMN</code> short names,
+        domain-prefixed to avoid reserved words; hidden audit columns
+        and a <code>&lt;table&gt;T1</code> trigger; <strong>every
+        temporal column gets a literal <code>DEFAULT</code>, never
+        <code>NULL</code></strong>.</li>
+        <li><strong>Block comments only, never <code>--</code>.</strong>
+        A <code>CASE</code> search condition may not hold a subquery.
+        Test <code>sqlcode</code> after <code>PREPARE</code> and
+        <code>OPEN</code>.</li>
+        <li><strong><code>COALESCE</code>, not
+        <code>IFNULL</code>.</strong> Treat IBM i Services columns as
+        nullable. No <code>NULLS FIRST</code>/<code>LAST</code> on
+        <code>ORDER BY</code>.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/sql.md">CODING-STANDARDS/sql.md</a>.</p>
+        <h2 id="5-commands-qcmdsrc">5. Commands (QCMDSRC)</h2>
+        <ul>
+        <li>Every command declares <code>PROMPT</code>,
+        <code>MSGF</code>, <code>HLPID(*CMD)</code>,
+        <code>HLPPNLGRP(&lt;own name&gt;)</code> and
+        <code>TEXT(*CMDPMT)</code>.</li>
+        <li>Mixed-case text is fixed <code>*CHAR</code> with
+        <code>CASE(*MIXED)</code>; <code>VARY</code> only for long text.
+        A value that replaces the whole of a list or qualified parameter
+        goes in <code>SNGVAL</code>; a pseudo-value goes in
+        <code>SPCVAL</code>, not <code>VALUES</code>.</li>
+        <li>The CPP bounds every list loop by the
+        <strong>count</strong>, never the declared size.</li>
+        <li><strong>Every command ends with the hidden
+        <code>PGMXRF</code> parameter</strong> (CPP first, command
+        second). It is not optional.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/commands.md">CODING-STANDARDS/commands.md</a>.</p>
+        <h2 id="6-panel-groups-qpnlsrc">6. Panel groups (QPNLSRC)</h2>
+        <ul>
+        <li>Command help defines <code>&lt;CMD&gt;/ALL</code> (only
+        <code>:IMHELP</code>s, no title), <code>&lt;CMD&gt;</code>, one
+        <code>&lt;CMD&gt;/&lt;PARM&gt;</code> each,
+        <code>COMMAND/EXAMPLES</code> and <code>ERROR/MESSAGES</code>.
+        <code>:HELP</code> titles stay on one line.</li>
+        <li>A period in column one is a control word: use
+        <code>&amp;period.</code>.</li>
+        <li>Let the tags format: <code>:PARML</code> for parameter
+        values, <code>:PK DEF.</code> for the default;
+        <code>:HPn.</code> only for headings and never inside
+        <code>:PV.</code>, <code>:PK.</code>, <code>:DT.</code>.</li>
+        <li>Work-with panels: <code>DEPTH</code> counts separators, use
+        <code>compact</code>, <code>MAXWIDTH</code> covers the
+        heading.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/panel-groups.md">CODING-STANDARDS/panel-groups.md</a>.</p>
+        <h2 id="7-application-display-programming-uim">7. Application
+        display programming (UIM)</h2>
+        <p>The driver and exit-program pair behind a work-with panel:
+        call types, <code>:VARRCD</code> versus <code>:LISTDEF</code>,
+        confirmation lists, positioning, and maintaining the list per
+        entry rather than reloading it. Read <a href="CODING-STANDARDS/uim-programs.md">CODING-STANDARDS/uim-programs.md</a>
+        before writing or changing one.</p>
+        <h2 id="8-display-files-qddssrc">8. Display files (QDDSSRC)</h2>
+        <p>Record formats are <code>FMnn?</code> (<code>S</code>
+        subfile, <code>C</code> control, <code>F</code> footer,
+        <code>W</code> window …), fields take their format&#39;s number.
+        Full section: <a href="CODING-STANDARDS/display-files.md">CODING-STANDARDS/display-files.md</a>.</p>
+        <h2 id="9-messages">9. Messages</h2>
+        <ul>
+        <li>Message id = 2-character module id + type letter
+        (<code>C</code>, <code>D</code>, <code>I</code>, <code>X</code>,
+        <code>F</code>) + 4 digits. <strong>One module id per
+        module</strong>, so one <code>xxF0000</code> monitors it.</li>
+        <li>Send message ids, not text. Write text the way IBM does:
+        <em>member … file … in …</em>, completion messages in the past
+        tense, no apostrophes. <code>*STATUS</code> text at most 76
+        characters assembled; <code>MSGDTA</code> supplies exactly the
+        <code>FMT</code> bytes.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/messages.md">CODING-STANDARDS/messages.md</a>.</p>
+        <h2 id="10-cross-cutting-rules">10. Cross-cutting rules</h2>
+        <ul>
+        <li><strong>Self-documenting builds:</strong> if it can&#39;t be
+        rebuilt from its BLDOBJ directives, it isn&#39;t done.</li>
+        <li><strong>Re-runnable everything:</strong> DDL re-creates,
+        programs clean up QTEMP, handled messages are removed from the
+        joblog.</li>
+        <li><strong>No duplicate knowledge:</strong> lengths via
+        <code>like()</code>, help via <code>IMHELP</code>, message text
+        via <code>&amp;msg(...)</code>, schema via
+        <code>DFTRDBCOL</code> resolution. One source of truth
+        each.</li>
+        <li><strong>Order dependencies are documented at both
+        ends</strong> — e.g. the build-order <code>CASE</code> in
+        <code>RUNTSKTM</code> and <code>TMOBJWRK</code>&#39;s sort carry
+        matching &quot;keep in sync&quot; comments. Do the same for any new
+        coupled logic.</li>
+        <li><strong>Coded values are numeric, not mnemonic.</strong>
+        This governs <em>codes</em> — values where a character stands in
+        for a word the reader has to know: status, option, scope,
+        selector. It has nothing to say about values that are already
+        words, such as IBM-style special values (<code>*LIBL</code>,
+        <code>*MERGE</code>) or text labels (<code>STEP07</code>); those
+        are names and stay as they are. Codes store digits. A single
+        letter is ambiguous the moment someone other than its author
+        reads it: <code>C</code> is Continue, Confirmed, Cancel, … A
+        digit makes no false promise, so the reader goes to the column
+        text or the panel for the meaning instead of guessing wrong.
+        <ul>
+        <li>Number from 1 in the natural progression of the thing, and
+        reserve <strong>9 for the error or terminal state</strong>,
+        leaving room for states added later.</li>
+        <li>Where the values are nested scopes rather than distinct
+        states, number them in widening order so the ordering itself
+        carries meaning.</li>
+        <li>Keep the column <code>CHAR(1)</code> holding a digit — it is
+        a coded value, not arithmetic — and spell every value out in
+        <code>LABEL ON COLUMN … TEXT IS</code> so the decode travels
+        with the table.</li>
+        <li>Write that legend as <code>value=Description</code>,
+        description in <strong>sentence case</strong>, values separated
+        by <strong>comma + space</strong>:
+        <code>Status: 1=Running, 2=Complete, 9=Error</code>. Column
+        <code>TEXT</code> caps at <strong>50 characters</strong> —
+        abbreviate the descriptions to fit and keep the authoritative
+        decode in the design document; do not let the legend run past
+        the cap and truncate mid-word, which is how IBM&#39;s own
+        <code>QADSPPGM</code> legends ended up unreadable.</li>
+        <li>No <code>UPPER()</code> normalization for these columns in
+        the <code>&lt;table&gt;T1</code> trigger; it is dead code once
+        the domain is numeric.</li>
+        <li>The readable form belongs at the <strong>command
+        layer</strong>, spelled out in full:
+        <code>SPCVAL((*STDIP 1) (*DEVIP 2) (*ALL 3))</code>. The user
+        types the special value, never the digit.</li>
+        </ul></li>
+        </ul>
+        <hr />
+        <h2 id="11-legacy-and-scratch-code">11. Legacy and scratch
+        code</h2>
+        <ul>
+        <li><code>JUNK*</code> is scratch: never promote or cite it.
+        Third-party members keep their style; a diverged fork is house
+        code with an attribution.</li>
+        <li>Legacy fixed form: match it for a small fix, convert to
+        <code>**FREE</code> for an enhancement.</li>
+        <li><strong>Embedded 5250 attribute bytes become one space each.
+        New source is ASCII.</strong> Control codes in data about to be
+        displayed are replaced with x&#39;3F&#39; and restored after the
+        read.</li>
+        <li>The standard applies to each repository on its own; never
+        reconcile one repo by copying from another.</li>
+        </ul>
+        <p>Full section: <a href="CODING-STANDARDS/legacy.md">CODING-STANDARDS/legacy.md</a>.</p>
+        <h2 id="12-changing-source-members">12. Changing source
+        members</h2>
+        <p><strong>Read <a href="CODING-STANDARDS/changing-members.md">CODING-STANDARDS/changing-members.md</a>
+        before changing any member of any source physical file</strong>,
+        by any means. In short:</p>
+        <ul>
+        <li>IBM reads a member in <strong>relative record
+        order</strong>, not <code>SRCSEQ</code> order.</li>
+        <li>Change a line in place; <strong>insert or delete by
+        rewriting the whole member</strong>. Never <code>INSERT</code>
+        mid-member, never <code>DELETE</code> in place.</li>
+        <li>Inserted lines take the previous <code>SRCSEQ</code> + 0.01;
+        changed and inserted lines get today&#39;s <code>SRCDAT</code>,
+        unchanged lines keep theirs.</li>
+        <li><strong>Hash the whole member when reading it and again
+        before writing</strong>; on a mismatch, reload and start
+        over.</li>
+        </ul>
+        <h1 id="ibm-i-coding-standards-bldobj-build-directives">IBM i
+        Coding Standards: BLDOBJ build directives</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h3 id="13-bldobj-build-directives-1">1.3 BLDOBJ build
         directives</h3>
         <p>There is no external build system. Each member embeds its own
         create/compile command(s) between <code>*&gt;</code> and
@@ -566,7 +1084,14 @@ MW  07/21/20  The last change
         inventing one would mean choosing a convention with no consumer
         to validate it. Not a gap to be filled by whoever notices it
         next.</p>
-        <h3 id="14-layout">1.4 Layout</h3>
+        <h1 id="ibm-i-coding-standards-layout-naming-and-member-families">IBM
+        i Coding Standards: Layout, naming and member families</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h3 id="14-layout-1">1.4 Layout</h3>
         <ul>
         <li><p><strong>Line width.</strong> The hard maximum is the
         source file&#39;s <strong><code>SRCDTA</code> length</strong> — the
@@ -697,7 +1222,7 @@ MW  07/21/20  The last change
         routine is introduced by its ILEDoc block (2.5); elsewhere, by a
         one-line comment saying what it does.</p></li>
         </ul>
-        <h3 id="15-naming-and-member-families">1.5 Naming and member
+        <h3 id="15-naming-and-member-families-1">1.5 Naming and member
         families</h3>
         <ul>
         <li><p><strong>Prefixes:</strong> <code>TM*</code> /
@@ -921,7 +1446,14 @@ MW  07/21/20  The last change
         <code>QUE</code> reads as <code>*DTAQ</code>/<code>*MSGQ</code>
         in an object listing.</p></li>
         </ul>
-        <h3 id="16-agents--the-never-ending-job-pattern">1.6 Agents —
+        <h1 id="ibm-i-coding-standards-agents---the-never-ending-job-pattern">IBM
+        i Coding Standards: Agents - the never-ending job pattern</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h3 id="16-agents--the-never-ending-job-pattern-1">1.6 Agents —
         the never-ending job pattern</h3>
         <p>An <strong>agent</strong> (<code>…AGT</code>) is a submitted
         job that runs indefinitely: it wakes on a timer or a queue, does
@@ -1138,67 +1670,14 @@ MW  07/21/20  The last change
         housekeeping pass catches both, and also catches submitted jobs
         that died without writing back.</p></li>
         </ul>
-        <h3 id="17-control-flow">1.7 Control flow</h3>
-        <p>These rules hold in every language: CL, RPG, SQL PL, and C or
-        any other brace language. They are <strong>guidelines, not
-        mechanical rules</strong>. Each one exists for readability and
-        for ease of maintenance. Where a strict reading would hurt
-        either of those, the reading gives way. The recovery branch of
-        an Island Pacific process phase (3.6) is the standing
-        example.</p>
-        <ul>
-        <li><p><strong>A label goes on its own line.</strong> The label
-        is easy to find, and a new first statement can be added at the
-        label without disturbing the line that is there now. CL&#39;s column
-        rules are in 3.2. The exception is a step label that shares its
-        line with the command recording the step (3.6).</p></li>
-        <li><p><strong>Conditional bodies are blocks.</strong> Code the
-        body of an <code>IF</code>, <code>ELSE</code> or
-        <code>WHEN</code> as a block even when it is one statement:
-        <code>DO … ENDDO</code> in CL, braces in C. This is the same
-        reasoning as the label rule. A new first statement goes in
-        without rewriting the conditional, and the block&#39;s extent is
-        visible at a glance. CL&#39;s recognized one-liners are listed in
-        3.2.</p></li>
-        <li><p><strong>A branch that leaves stands alone.</strong> When
-        a block ends by leaving, whether by <code>return</code>,
-        <code>leave</code>, <code>iter</code>, <code>GOTO</code>,
-        <code>RTNSUBR</code> or <code>break</code>, do not hang an
-        <code>else</code> after it. The code that follows is simply the
-        next statement:</p>
-        <div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* Wrong: the else implies a choice that the return already made */</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  c <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  d <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* Right */</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  c <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
-        <p>The block says &quot;if this condition is met, we end here&quot;. An
-        <code>else</code> after that end suggests the two paths rejoin,
-        and they do not.</p></li>
-        <li><p><strong><code>SELECT</code> is a switch.</strong> RPG and
-        CL let every <code>WHEN</code> test anything. Use
-        <code>SELECT</code> the way C uses <code>switch</code>: every
-        <code>WHEN</code> tests the <strong>same</strong> value or
-        expression against a different result. When the
-        <code>WHEN</code>s test different variables, or combine several
-        conditions, the construct is an
-        <code>if</code>/<code>elseif</code> chain. Write it as one.</p>
-        <p>Newer RPG compilers accept the switched value on the
-        <code>SELECT</code> itself, which states this intent directly.
-        The compiler in use here does not support it yet, so do not use
-        that form until it does.</p></li>
-        </ul>
-        <hr />
-        <h2 id="2-rpgle--sqlrpgle">2. RPGLE / SQLRPGLE</h2>
+        <h1 id="ibm-i-coding-standards-rpgle--sqlrpgle">IBM i Coding
+        Standards: RPGLE / SQLRPGLE</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="2-rpgle--sqlrpgle-1">2. RPGLE / SQLRPGLE</h2>
         <h3 id="21-form">2.1 Form</h3>
         <ul>
         <li><p><strong>All new RPG is fully free-form:</strong>
@@ -2137,8 +2616,14 @@ msg = &#39;RBCONSTANT key &quot;&#39; + %trimr(key)
         — right after each statement; reset stale state (e.g. counts)
         before reuse.</p></li>
         </ul>
-        <hr />
-        <h2 id="3-cl--clle">3. CL / CLLE</h2>
+        <h1 id="ibm-i-coding-standards-cl--clle">IBM i Coding Standards:
+        CL / CLLE</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="3-cl--clle-1">3. CL / CLLE</h2>
         <p><code>QCLSRC/TEMPLATE.CLP</code> is the canonical skeleton —
         start new programs from it.</p>
         <h3 id="31-member-type-and-header">3.1 Member type and
@@ -2533,8 +3018,14 @@ Variable &amp;ARG_TRSPASS is referred to but not declared.</code></pre>
         program reads it there through the LDA copybook. It is not
         passed as a parameter.</li>
         </ul>
-        <hr />
-        <h2 id="4-sql-qsqlsrc">4. SQL (QSQLSRC)</h2>
+        <h1 id="ibm-i-coding-standards-sql-qsqlsrc">IBM i Coding
+        Standards: SQL (QSQLSRC)</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="4-sql-qsqlsrc-1">4. SQL (QSQLSRC)</h2>
         <p>Standards follow <strong>RBUTL</strong> practice exclusively
         (BSLIB&#39;s QSQLSRC contains ad-hoc test members that are not
         exemplars).</p>
@@ -3076,8 +3567,14 @@ objHi = nam;</code></pre>
         does not rescue it — the clause is not accepted in this position
         at all.</p></li>
         </ul>
-        <hr />
-        <h2 id="5-commands-qcmdsrc">5. Commands (QCMDSRC)</h2>
+        <h1 id="ibm-i-coding-standards-commands-qcmdsrc">IBM i Coding
+        Standards: Commands (QCMDSRC)</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="5-commands-qcmdsrc-1">5. Commands (QCMDSRC)</h2>
         <pre class="text"><code>/*  MODIFICATIONS: +
     BS  08/02/25  Created. +
     @@  */
@@ -3398,8 +3895,14 @@ MODE   = *RSTD</code></pre>
         programs the tool could not see. This convention is the only
         thing standing between that and a deletion.</p></li>
         </ul>
-        <hr />
-        <h2 id="6-panel-groups-qpnlsrc">6. Panel groups (QPNLSRC)</h2>
+        <h1 id="ibm-i-coding-standards-panel-groups-qpnlsrc">IBM i
+        Coding Standards: Panel groups (QPNLSRC)</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="6-panel-groups-qpnlsrc-1">6. Panel groups (QPNLSRC)</h2>
         <ul>
         <li><p>Header: <code>.*</code> purpose comment,
         <code>MODIFICATIONS:</code> log, <code>.*&gt;</code> BLDOBJ
@@ -3827,8 +4330,14 @@ CPD5A02  Control word SAVF not defined.</code></pre>
         at both ends; a field in a header record that never appears on
         the panel looks like a leftover.</p></li>
         </ul>
-        <hr />
-        <h2 id="7-application-display-programming-uim">7. Application
+        <h1 id="ibm-i-coding-standards-application-display-programming-uim">IBM
+        i Coding Standards: Application display programming (UIM)</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="7-application-display-programming-uim-1">7. Application
         display programming (UIM)</h2>
         <p>Section 6 covers panel <em>source</em>. This covers the
         <em>programs</em> — the driver that opens the application and
@@ -4231,8 +4740,15 @@ sltCri.dlgVarNam = @XFENVWRK_VAR_ENV;</code></pre>
         answers it: a UIM application has panel groups, and
         <code>RTVPNLGRPSRC</code> will then give you the source to read.
         An application with none is not one to copy from.</p>
-        <hr />
-        <h2 id="8-display-files-qddssrc">8. Display files (QDDSSRC)</h2>
+        <h1 id="ibm-i-coding-standards-display-files-qddssrc">IBM i
+        Coding Standards: Display files (QDDSSRC)</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="8-display-files-qddssrc-1">8. Display files
+        (QDDSSRC)</h2>
         <ul>
         <li><p>Standard header applies: <code>A*</code> comment lines
         carrying the purpose, <code>MODIFICATIONS:</code> log, and
@@ -4326,8 +4842,14 @@ sltCri.dlgVarNam = @XFENVWRK_VAR_ENV;</code></pre>
         precedent. Follow the naming rule as stated here rather than
         patterns inferred from the few local examples.</p></li>
         </ul>
-        <hr />
-        <h2 id="9-messages">9. Messages</h2>
+        <h1 id="ibm-i-coding-standards-messages">IBM i Coding Standards:
+        Messages</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="9-messages-1">9. Messages</h2>
         <h3 id="81-message-identifiers">8.1 Message identifiers</h3>
         <p>A message id is a <strong>3-character prefix and a
         4-character number</strong>. Compose the prefix as a
@@ -4526,66 +5048,14 @@ sltCri.dlgVarNam = @XFENVWRK_VAR_ENV;</code></pre>
         <code>%target(&#39;*PGMBDY&#39;: 1)</code>) so the original failure
         reaches the user.</p></li>
         </ul>
-        <hr />
-        <h2 id="10-cross-cutting-rules">10. Cross-cutting rules</h2>
-        <ul>
-        <li><strong>Self-documenting builds:</strong> if it can&#39;t be
-        rebuilt from its BLDOBJ directives, it isn&#39;t done.</li>
-        <li><strong>Re-runnable everything:</strong> DDL re-creates,
-        programs clean up QTEMP, handled messages are removed from the
-        joblog.</li>
-        <li><strong>No duplicate knowledge:</strong> lengths via
-        <code>like()</code>, help via <code>IMHELP</code>, message text
-        via <code>&amp;msg(...)</code>, schema via
-        <code>DFTRDBCOL</code> resolution. One source of truth
-        each.</li>
-        <li><strong>Order dependencies are documented at both
-        ends</strong> — e.g. the build-order <code>CASE</code> in
-        <code>RUNTSKTM</code> and <code>TMOBJWRK</code>&#39;s sort carry
-        matching &quot;keep in sync&quot; comments. Do the same for any new
-        coupled logic.</li>
-        <li><strong>Coded values are numeric, not mnemonic.</strong>
-        This governs <em>codes</em> — values where a character stands in
-        for a word the reader has to know: status, option, scope,
-        selector. It has nothing to say about values that are already
-        words, such as IBM-style special values (<code>*LIBL</code>,
-        <code>*MERGE</code>) or text labels (<code>STEP07</code>); those
-        are names and stay as they are. Codes store digits. A single
-        letter is ambiguous the moment someone other than its author
-        reads it: <code>C</code> is Continue, Confirmed, Cancel, … A
-        digit makes no false promise, so the reader goes to the column
-        text or the panel for the meaning instead of guessing wrong.
-        <ul>
-        <li>Number from 1 in the natural progression of the thing, and
-        reserve <strong>9 for the error or terminal state</strong>,
-        leaving room for states added later.</li>
-        <li>Where the values are nested scopes rather than distinct
-        states, number them in widening order so the ordering itself
-        carries meaning.</li>
-        <li>Keep the column <code>CHAR(1)</code> holding a digit — it is
-        a coded value, not arithmetic — and spell every value out in
-        <code>LABEL ON COLUMN … TEXT IS</code> so the decode travels
-        with the table.</li>
-        <li>Write that legend as <code>value=Description</code>,
-        description in <strong>sentence case</strong>, values separated
-        by <strong>comma + space</strong>:
-        <code>Status: 1=Running, 2=Complete, 9=Error</code>. Column
-        <code>TEXT</code> caps at <strong>50 characters</strong> —
-        abbreviate the descriptions to fit and keep the authoritative
-        decode in the design document; do not let the legend run past
-        the cap and truncate mid-word, which is how IBM&#39;s own
-        <code>QADSPPGM</code> legends ended up unreadable.</li>
-        <li>No <code>UPPER()</code> normalization for these columns in
-        the <code>&lt;table&gt;T1</code> trigger; it is dead code once
-        the domain is numeric.</li>
-        <li>The readable form belongs at the <strong>command
-        layer</strong>, spelled out in full:
-        <code>SPCVAL((*STDIP 1) (*DEVIP 2) (*ALL 3))</code>. The user
-        types the special value, never the digit.</li>
-        </ul></li>
-        </ul>
-        <hr />
-        <h2 id="11-legacy-and-scratch-code">11. Legacy and scratch
+        <h1 id="ibm-i-coding-standards-legacy-and-scratch-code">IBM i
+        Coding Standards: Legacy and scratch code</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="11-legacy-and-scratch-code-1">11. Legacy and scratch
         code</h2>
         <ul>
         <li><p><strong>Scratch:</strong> <code>JUNK*</code> members are
@@ -4749,8 +5219,14 @@ sltCri.dlgVarNam = @XFENVWRK_VAR_ENV;</code></pre>
         where — is that project&#39;s business and belongs in that project&#39;s
         own documentation.</p></li>
         </ul>
-        <hr />
-        <h2 id="12-changing-source-members">12. Changing source
+        <h1 id="ibm-i-coding-standards-changing-source-members">IBM i
+        Coding Standards: Changing source members</h1>
+        <p>Detail for one part of <a href="../CODING-STANDARDS.md">CODING-STANDARDS.md</a>, which
+        carries the rules most tasks need and points here for the rest.
+        Section numbers are the same in both. Edit the canonical copy in
+        <code>IBMI-STANDARDS</code> and run
+        <code>sync-standards.ps1</code>; never edit a repo copy.</p>
+        <h2 id="12-changing-source-members-1">12. Changing source
         members</h2>
         <p><strong>This section governs every change to a member of a
         source physical file</strong> — by editor, by SQL, by program,
