@@ -13,7 +13,7 @@ and run `sync-standards.ps1`; never edit a repo copy.
   | Source file                                                                            | Line (`SRCDTA`) | Record length |
   | -------------------------------------------------------------------------------------- | --------------- | ------------- |
   | `QRPGLESRC`                                                                            | **100**         | 112           |
-  | `QPNLSRC`, `QSHSRC`                                                                    | **134**         | 146           |
+  | `QPNLSRC`, `QSHSRC`, `QCPPSRC`                                                         | **134**         | 146           |
   | `QTXTSRC`                                                                              | **132**         | 144           |
   | Everything else — `QCLSRC`, `QCMDSRC`, `QSQLSRC`, `QDDSSRC`, `QREXSRC`, `QMNUSRC`, ... | **80**          | 92            |
 

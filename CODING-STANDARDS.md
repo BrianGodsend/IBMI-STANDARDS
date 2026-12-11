@@ -144,6 +144,10 @@ BS  06/15/26  Updated documentation to acknowledge that default
 - Entries are chronological, oldest first; **append new entries at the bottom**,
   immediately before the `@@` terminator line.
 - Continuation lines align under the description, indented one extra space.
+- **A change is everything that goes in one commit** — one move to production —
+  however many days the work took. While a member's change is uncommitted, a
+  later day's work extends that entry, with the date range below and the new
+  work on its own continuation line. It does not start a new dated entry.
 - **A change spanning more than one day carries a date RANGE**: the start date in
   the date column of the first line, the end date in the same columns on the
   **second** line, with the initials column left blank. Only two dates are ever
@@ -222,7 +226,7 @@ Full section, including qualified build-library references (`&O`):
   | Source file                     | Line (`SRCDTA`) |
   | ------------------------------- | --------------- |
   | `QRPGLESRC`                     | **100**         |
-  | `QPNLSRC`, `QSHSRC`             | **134**         |
+  | `QPNLSRC`, `QSHSRC`, `QCPPSRC`  | **134**         |
   | `QTXTSRC`                       | **132**         |
   | Everything else                 | **80**          |
 
